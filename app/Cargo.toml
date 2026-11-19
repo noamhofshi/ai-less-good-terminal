@@ -499,6 +499,7 @@ default = [
     "pluggable_notifications",
     "cli_agent_rich_input",
     "vertical_tabs",
+    "worktree_panel",
     "tab_configs",
     "grouped_tabs",
     "pinned_tabs",
@@ -779,6 +780,7 @@ open_warp_new_settings_modes = []
 hoa_code_review = []
 vertical_tabs = []
 vertical_tabs_summary_mode = []
+worktree_panel = []
 tab_configs = []
 grouped_tabs = []
 pinned_tabs = []

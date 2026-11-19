@@ -20,6 +20,7 @@ use super::{
     teams_page::TeamsPageView,
     warp_drive_page::WarpDriveSettingsPageView,
     warpify_page::WarpifyPageView,
+    worktrees_page::WorktreesSettingsPageView,
     SettingsSection,
 };
 #[cfg(feature = "warp_platform")]
@@ -116,6 +117,7 @@ pub enum SettingsPageViewHandle {
     OzCloudAPIKeys(ViewHandle<super::platform_page::PlatformPageView>),
     Privacy(ViewHandle<PrivacyPageView>),
     Warpify(ViewHandle<WarpifyPageView>),
+    Worktrees(ViewHandle<WorktreesSettingsPageView>),
     #[cfg(feature = "warp_platform")]
     Referrals(ViewHandle<ReferralsPageView>),
     AI(ViewHandle<AISettingsPageView>),
@@ -141,6 +143,7 @@ impl SettingsPageViewHandle {
             OzCloudAPIKeys(view_handle) => ChildView::new(view_handle).finish(),
             Privacy(view_handle) => ChildView::new(view_handle).finish(),
             Warpify(view_handle) => ChildView::new(view_handle).finish(),
+            Worktrees(view_handle) => ChildView::new(view_handle).finish(),
             #[cfg(feature = "warp_platform")]
             Referrals(view_handle) => ChildView::new(view_handle).finish(),
             AI(view_handle) => ChildView::new(view_handle).finish(),
