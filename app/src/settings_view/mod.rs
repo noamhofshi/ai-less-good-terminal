@@ -112,6 +112,7 @@ mod transfer_ownership_confirmation_modal;
 pub mod update_environment_form;
 mod warp_drive_page;
 mod warpify_page;
+mod worktrees_page;
 
 #[cfg(not(target_family = "wasm"))]
 pub(crate) use ai_page::cli_agent_settings_widget_id;
@@ -223,6 +224,7 @@ pub enum SettingsSection {
     Teams,
     WarpDrive,
     Warpify,
+    Worktrees,
     /// Internal backing-page identifier for AISettingsPageView. Multiple subpages
     /// (WarpAgent, AgentProfiles, Knowledge, ThirdPartyCLIAgents) share this single
     /// backing page, so this variant is needed as the key in `settings_pages`.
@@ -381,6 +383,7 @@ impl FromStr for SettingsSection {
             "Shared blocks" => Ok(Self::SharedBlocks),
             "Teams" => Ok(Self::Teams),
             "Warpify" => Ok(Self::Warpify),
+            "Worktrees" => Ok(Self::Worktrees),
             "WarpDrive" | "Warp Drive" => Ok(Self::WarpDrive),
             // This page was called "Oz" at one point, keep for backward compatibility.
             "Oz" | "Warp Agent" => Ok(Self::WarpAgent),
@@ -539,6 +542,9 @@ pub mod flags {
     pub const CLI_AGENT_FOOTER_ENABLED: &str = "CLIAgentFooterEnabled";
     pub const CLI_AGENT_RICH_INPUT_CHIP_ENABLED: &str = "CLIAgentRichInputChipEnabled";
     pub const ENABLE_WARP_DRIVE: &str = "EnableWarpDrive";
+    pub const WORKTREE_PANEL_VISIBLE: &str = "WorktreePanelVisible";
+    pub const DELETE_WORKTREE_ON_PR_MERGE: &str = "DeleteWorktreeOnPrMerge";
+    pub const FETCH_BEFORE_CREATING_WORKTREE: &str = "FetchBeforeCreatingWorktree";
     // Tools panel settings
     pub const SHOW_CONVERSATION_HISTORY: &str = "ShowConversationHistory";
     pub const SHOW_PROJECT_EXPLORER: &str = "ShowProjectExplorer";
@@ -558,6 +564,7 @@ pub fn init_actions_from_parent_view<T: Action + Clone>(
     privacy_page::init_actions_from_parent_view(app, context, builder);
     ai_page::init_actions_from_parent_view(app, context, builder);
     code_page::init_actions_from_parent_view(app, context, builder);
+    worktrees_page::init_actions_from_parent_view(app, context, builder);
 
     if ChannelState::enable_debug_features() || cfg!(windows) {
         ToggleSettingActionPair::add_toggle_setting_action_pairs_as_bindings(
@@ -869,6 +876,7 @@ pub enum SettingsAction {
     AI(AISettingsPageAction),
     Code(CodeSettingsPageAction),
     WarpDrive(warp_drive_page::WarpDriveSettingsPageAction),
+    Worktrees(worktrees_page::WorktreesPageAction),
     WarpifyPageToggle(WarpifyPageAction),
     Tab,
     Split(Direction),
@@ -1016,6 +1024,7 @@ macro_rules! update_page {
             SettingsPageViewHandle::Keybindings(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::Teams(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::Warpify(handle) => $ctx.update_view(handle, $update),
+            SettingsPageViewHandle::Worktrees(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::OzCloudAPIKeys(handle) => $ctx.update_view(handle, $update),
             SettingsPageViewHandle::Privacy(handle) => $ctx.update_view(handle, $update),
             #[cfg(feature = "warp_platform")]
@@ -1234,6 +1243,12 @@ impl SettingsView {
             SettingsPage::new(warp_drive_page_handle),
         ];
 
+        if FeatureFlag::WorktreePanel.is_enabled() {
+            settings_pages.push(SettingsPage::new(
+                ctx.add_typed_action_view(worktrees_page::WorktreesSettingsPageView::new),
+            ));
+        }
+
         #[cfg(feature = "warp_platform")]
         settings_pages.push(SettingsPage::new(billing_and_usage_page_handle));
 
@@ -1268,11 +1283,27 @@ impl SettingsView {
             SettingsNavItem::Page(SettingsSection::About),
         ];
 
+        if FeatureFlag::WorktreePanel.is_enabled() {
+            let keybindings_index = nav_items
+                .iter()
+                .position(|item| {
+                    matches!(item, SettingsNavItem::Page(SettingsSection::Keybindings))
+                })
+                .map_or(nav_items.len(), |index| index + 1);
+            nav_items.insert(
+                keybindings_index,
+                SettingsNavItem::Page(SettingsSection::Worktrees),
+            );
+        }
+
         // Resolve the initial page: map internal backing-page sections to their default subpage.
         let initial_page = match page {
             Some(SettingsSection::AI) => SettingsSection::WarpAgent,
             Some(SettingsSection::Code) => SettingsSection::CodeIndexing,
             Some(section) if section.is_subpage() => section,
+            Some(SettingsSection::Worktrees) if !FeatureFlag::WorktreePanel.is_enabled() => {
+                SettingsSection::warp_lite_default()
+            }
             other => other.unwrap_or_default(),
         };
         let initial_page = if initial_page.is_hidden_in_warp_lite() {
@@ -2020,6 +2051,7 @@ impl SettingsView {
             SettingsPageViewHandle::OzCloudAPIKeys(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::Privacy(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::Warpify(v) => v.as_ref(app).should_render(app),
+            SettingsPageViewHandle::Worktrees(v) => v.as_ref(app).should_render(app),
             #[cfg(feature = "warp_platform")]
             SettingsPageViewHandle::Referrals(v) => v.as_ref(app).should_render(app),
             SettingsPageViewHandle::AI(v) => v.as_ref(app).should_render(app),
@@ -2643,6 +2675,15 @@ impl TypedActionView for SettingsView {
                     if let SettingsPageViewHandle::WarpDrive(view) = &warp_drive_page.view_handle {
                         view.update(ctx, |view, ctx| {
                             view.handle_action(warp_drive_action, ctx);
+                        })
+                    }
+                }
+            }
+            SettingsAction::Worktrees(worktrees_action) => {
+                if let Some(page) = self.settings_page(SettingsSection::Worktrees) {
+                    if let SettingsPageViewHandle::Worktrees(view) = &page.view_handle {
+                        view.update(ctx, |view, ctx| {
+                            view.handle_action(worktrees_action, ctx);
                         })
                     }
                 }
