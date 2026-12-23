@@ -314,22 +314,22 @@ pub fn init(app: &mut AppContext) {
         FixedBinding::new(
             "cmdorctrl-meta-left",
             PaneGroupAction::NavigateLeft,
-            id!("PaneGroup") & !id!("PaneGroup_PaneMaximized") & !id!("PaneGroup_PaneDragging"),
+            id!("PaneGroup") & !id!("PaneGroup_PaneDragging"),
         ),
         FixedBinding::new(
             "cmdorctrl-meta-right",
             PaneGroupAction::NavigateRight,
-            id!("PaneGroup") & !id!("PaneGroup_PaneMaximized") & !id!("PaneGroup_PaneDragging"),
+            id!("PaneGroup") & !id!("PaneGroup_PaneDragging"),
         ),
         FixedBinding::new(
             "cmdorctrl-meta-up",
             PaneGroupAction::NavigateUp,
-            id!("PaneGroup") & !id!("PaneGroup_PaneMaximized") & !id!("PaneGroup_PaneDragging"),
+            id!("PaneGroup") & !id!("PaneGroup_PaneDragging"),
         ),
         FixedBinding::new(
             "cmdorctrl-meta-down",
             PaneGroupAction::NavigateDown,
-            id!("PaneGroup") & !id!("PaneGroup_PaneMaximized") & !id!("PaneGroup_PaneDragging"),
+            id!("PaneGroup") & !id!("PaneGroup_PaneDragging"),
         ),
     ]);
 
@@ -362,36 +362,28 @@ pub fn init(app: &mut AppContext) {
             "Switch panes left",
             PaneGroupAction::NavigateLeft,
         )
-        .with_context_predicate(
-            id!("PaneGroup") & !id!("PaneGroup_PaneMaximized") & !id!("PaneGroup_PaneDragging"),
-        )
+        .with_context_predicate(id!("PaneGroup") & !id!("PaneGroup_PaneDragging"))
         .with_key_binding("cmdorctrl-alt-left"),
         EditableBinding::new(
             "pane_group:navigate_right",
             "Switch panes right",
             PaneGroupAction::NavigateRight,
         )
-        .with_context_predicate(
-            id!("PaneGroup") & !id!("PaneGroup_PaneMaximized") & !id!("PaneGroup_PaneDragging"),
-        )
+        .with_context_predicate(id!("PaneGroup") & !id!("PaneGroup_PaneDragging"))
         .with_key_binding("cmdorctrl-alt-right"),
         EditableBinding::new(
             "pane_group:navigate_up",
             "Switch panes up",
             PaneGroupAction::NavigateUp,
         )
-        .with_context_predicate(
-            id!("PaneGroup") & !id!("PaneGroup_PaneMaximized") & !id!("PaneGroup_PaneDragging"),
-        )
+        .with_context_predicate(id!("PaneGroup") & !id!("PaneGroup_PaneDragging"))
         .with_key_binding("cmdorctrl-alt-up"),
         EditableBinding::new(
             "pane_group:navigate_down",
             "Switch panes down",
             PaneGroupAction::NavigateDown,
         )
-        .with_context_predicate(
-            id!("PaneGroup") & !id!("PaneGroup_PaneMaximized") & !id!("PaneGroup_PaneDragging"),
-        )
+        .with_context_predicate(id!("PaneGroup") & !id!("PaneGroup_PaneDragging"))
         .with_key_binding("cmdorctrl-alt-down"),
     ]);
 
