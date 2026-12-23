@@ -7737,7 +7737,7 @@ impl SettingsWidget for WindowSystemWidget {
                     may be blurry if your Wayland compositor is using fraction scaling (ex: 125%)."
                 .to_string();
         if view.force_x11_changed {
-            secondary_text.push_str("\n\nRestart Warp for changes to take effect.");
+            secondary_text.push_str("\n\nRestart GoodTerminal for changes to take effect.");
         }
         let warp_theme = appearance.theme();
         children.add_child(

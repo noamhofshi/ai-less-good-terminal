@@ -1,29 +1,29 @@
 #!/usr/bin/env bash
-# Builds a minimal WarpLite.app bundle on macOS for warp-lite.
+# Builds a minimal GoodTerminal.app bundle on macOS for GoodTerminal.
 #
 # Prerequisites:
-#   - target/release/warp-oss already built (cargo build --release --bin warp-oss)
+#   - target/release/goodterminal already built (cargo build --release --bin goodterminal)
 #
 # Usage:
-#   script/build-warp-lite-app.sh
+#   script/build-goodterminal-app.sh
 #
 # Output:
-#   ./WarpLite.app   (drag into /Applications)
+#   ./GoodTerminal.app   (drag into /Applications)
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-BIN="target/release/warp-oss"
-APP="WarpLite.app"
+BIN="target/release/goodterminal"
+APP="GoodTerminal.app"
 APP_VERSION="0.5.10"
 APP_SHORT_VERSION="0.5.10-lite"
-APP_IDENTIFIER="dev.warp-lite.WarpLite"
+APP_IDENTIFIER="dev.goodterminal.GoodTerminal"
 SRC_PNG="app/channels/oss/icon/no-padding/512x512.png"
 
 if [[ ! -f "$BIN" ]]; then
-    echo "Error: $BIN not found. Run: cargo build --release --bin warp-oss" >&2
+    echo "Error: $BIN not found. Run: cargo build --release --bin goodterminal" >&2
     exit 1
 fi
 
@@ -37,24 +37,11 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 # 1) Copy the binary
-cp "$BIN" "$APP/Contents/MacOS/warp-oss"
-chmod +x "$APP/Contents/MacOS/warp-oss"
+cp "$BIN" "$APP/Contents/MacOS/goodterminal"
+chmod +x "$APP/Contents/MacOS/goodterminal"
 
-# 2) Generate AppIcon.icns from the 512×512 source via iconset
-ICONSET="$(mktemp -d)/AppIcon.iconset"
-mkdir -p "$ICONSET"
-sips -z 16   16   "$SRC_PNG" --out "$ICONSET/icon_16x16.png"        >/dev/null
-sips -z 32   32   "$SRC_PNG" --out "$ICONSET/icon_16x16@2x.png"     >/dev/null
-sips -z 32   32   "$SRC_PNG" --out "$ICONSET/icon_32x32.png"        >/dev/null
-sips -z 64   64   "$SRC_PNG" --out "$ICONSET/icon_32x32@2x.png"     >/dev/null
-sips -z 128  128  "$SRC_PNG" --out "$ICONSET/icon_128x128.png"      >/dev/null
-sips -z 256  256  "$SRC_PNG" --out "$ICONSET/icon_128x128@2x.png"   >/dev/null
-sips -z 256  256  "$SRC_PNG" --out "$ICONSET/icon_256x256.png"      >/dev/null
-sips -z 512  512  "$SRC_PNG" --out "$ICONSET/icon_256x256@2x.png"   >/dev/null
-sips -z 512  512  "$SRC_PNG" --out "$ICONSET/icon_512x512.png"      >/dev/null
-cp "$SRC_PNG" "$ICONSET/icon_512x512@2x.png"
-iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
-rm -rf "$(dirname "$ICONSET")"
+# 2) Convert the app icon to the macOS bundle format.
+sips -s format icns "$SRC_PNG" --out "$APP/Contents/Resources/AppIcon.icns" >/dev/null
 
 # 3) Info.plist
 cat > "$APP/Contents/Info.plist" <<EOF
@@ -63,9 +50,9 @@ cat > "$APP/Contents/Info.plist" <<EOF
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>WarpLite</string>
+    <string>GoodTerminal</string>
     <key>CFBundleDisplayName</key>
-    <string>warp-lite</string>
+    <string>GoodTerminal</string>
     <key>CFBundleIdentifier</key>
     <string>$APP_IDENTIFIER</string>
     <key>CFBundleVersion</key>
@@ -73,11 +60,11 @@ cat > "$APP/Contents/Info.plist" <<EOF
     <key>CFBundleShortVersionString</key>
     <string>$APP_SHORT_VERSION</string>
     <key>CFBundleExecutable</key>
-    <string>warp-oss</string>
+    <string>goodterminal</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleSignature</key>
-    <string>WLIT</string>
+    <string>GTRM</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleInfoDictionaryVersion</key>
@@ -90,8 +77,17 @@ cat > "$APP/Contents/Info.plist" <<EOF
     <string>10.14</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>GoodTerminal</string>
+            <key>CFBundleURLSchemes</key>
+            <array><string>goodterminal</string></array>
+        </dict>
+    </array>
     <key>NSHumanReadableCopyright</key>
-    <string>Forked from Warp Terminal © Denver Technologies, Inc. — AGPL-3.0-only</string>
+    <string>© Denver Technologies, Inc. and GoodTerminal contributors — AGPL-3.0-only</string>
 </dict>
 </plist>
 EOF

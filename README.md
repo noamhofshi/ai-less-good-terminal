@@ -1,76 +1,29 @@
-# warp-lite
+# GoodTerminal
 
-**An open-source Warp Terminal alternative for macOS — the same block-based terminal, without AI, without telemetry, and without a login.**
+GoodTerminal is a local, GPU-accelerated block terminal for macOS. The default build opens directly into a shell, with blocks, panes, tabs, shell completions, and an editor. The default build disables embedded AI agents, cloud onboarding, and account login. Integrations for separately installed CLI tools remain available.
 
-[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE-AGPL)
-[![Latest release](https://img.shields.io/github/v/release/terzigolu/warp-lite)](https://github.com/terzigolu/warp-lite/releases/latest)
-[![Platform: macOS](https://img.shields.io/badge/platform-macOS-lightgrey.svg)](https://github.com/terzigolu/warp-lite/releases/latest)
-[![Built with Rust](https://img.shields.io/badge/built%20with-Rust-orange.svg)](rust-toolchain.toml)
+See the [fork notice](FORK_NOTICE.md) for upstream attribution and licensing.
 
-warp-lite is a lightweight, privacy-first AGPL fork of [Warp Terminal](https://github.com/warpdotdev/warp): a local-first, GPU-accelerated block terminal for macOS with no Warp account login, no bundled AI agents, no cloud onboarding, and no telemetry as a product requirement. If you want a Warp alternative that keeps the terminal and drops the AI platform, this is that fork.
+## Build locally
 
-> Status: alpha, but usable on macOS. The current build is **v0.5.8-lite**, an October upstream sync covering native shell completions, fzf/atuin handoff, history ranking, tabs, editor/Vim, and bounded caches. It builds, launches, and ships as downloadable `WarpLite.dmg` and `WarpLite.app.zip` assets on GitHub Releases.
+Follow the [build prerequisites](#build), then run:
 
-Latest release:
-
-- Download the newest published build from [releases/latest](https://github.com/terzigolu/warp-lite/releases/latest).
-- Current build: `v0.5.8-lite`.
-- macOS artifacts: `WarpLite.dmg`, `WarpLite.app.zip`.
-
-See [`FORK_NOTICE.md`](FORK_NOTICE.md) for the relationship with upstream Warp.
-
-## Why
-
-Upstream Warp is excellent, but includes a large agentic-development and cloud surface that some users do not want in their terminal. This fork keeps the terminal core and progressively removes or disables the product surfaces around AI, cloud sync, billing, onboarding, telemetry, and account login.
-
-Goals, in order:
-
-1. **Local-first.** No Warp account required. No login gate for opening a terminal.
-2. **Terminal-first.** Preserve the block terminal, GPU renderer, shell integrations, tabs, tab groups, panes, settings, themes, command palette, editor basics, completions, and markdown rendering.
-3. **Stay current.** Regularly pull upstream Warp's terminal, renderer, shell, and bug/perf fixes via vetted `git cherry-pick -x`, while rejecting anything that would reintroduce telemetry, network calls, or AI/cloud/account surfaces.
-4. **Lighter over time.** Remove AI/cloud code paths carefully without breaking terminal rendering or input.
-5. **Honest status.** Some source modules are still present while the default build avoids their product paths. This README tracks that split explicitly.
-
-What this fork is **not**: a closed-source repackage, an MIT relicense, or a project maintained by the Warp Team. The AGPL applies and cannot be downgraded.
-
-## Looking for a Warp alternative?
-
-warp-lite is aimed at people who like Warp's terminal UX but not the platform around it:
-
-- You want Warp's blocks, panes, tabs, command palette, and GPU-accelerated rendering — **without AI agents** in your prompt.
-- You want a terminal that opens **without a login or account**, ever.
-- You want **no cloud sync** and **no telemetry**: your commands and history stay on your machine.
-- You searched for "Warp terminal without AI" or "Warp without login" and found mostly settings toggles — this fork removes those surfaces at the source level instead.
-- You prefer **open-source (AGPL), Rust-based** terminal software you can audit and build yourself.
-- You are fine with alpha software on macOS in exchange for a lighter, local-first terminal.
-
-If you want the AI agents, cloud drive, and team features, upstream [Warp](https://github.com/warpdotdev/warp) is the right choice — this fork intentionally goes the other way.
-
-## Install
-
-Download the latest macOS build from:
-
-```text
-https://github.com/terzigolu/warp-lite/releases/latest
+```sh
+cargo build --release --bin goodterminal
+script/build-goodterminal-app.sh
 ```
 
-Use `WarpLite.dmg`, then drag `WarpLite.app` into `/Applications`.
-
-The packaged app uses:
-
-- Bundle identifier: `dev.warp-lite.WarpLite`
-- App name: `WarpLite`
-- Current bundle version: `0.5.8-lite`
+The result is an ad-hoc signed `GoodTerminal.app` with bundle identifier `dev.goodterminal.GoodTerminal`. This branding is available in local builds. Earlier published builds are listed in the [release history](#release-history).
 
 ## Current Shipped State
 
-The current build is `v0.5.8-lite`.
+The local build is based on `v0.5.10-lite`.
 
 | Area | State | Notes |
 |---|---|---|
 | Terminal core | Works | Core terminal view/input/model files are preserved. Do not wholesale stub them. |
-| macOS app bundle | Works | `script/build-warp-lite-app.sh` builds `WarpLite.app`. |
-| DMG release | Works | `WarpLite.dmg` is published in GitHub Releases. |
+| macOS app bundle | Works | `script/build-goodterminal-app.sh` builds `GoodTerminal.app`. |
+| macOS disk image | Local | Create `GoodTerminal.dmg` from the app bundle. |
 | Platform product boundary | Enabled | Default Lite omits `warp_platform`; billing, referrals, rewards, pricing UI/model, and selected AI startup/background paths compile only for platform builds. |
 | Warp login gate | Disabled | `skip_firebase_anonymous_user` is enabled by default. Startup, "skip login", and visible account/billing menu entry points are hardened away from Warp auth in the lite build. |
 | Telemetry product goal | Removed/neutralized | Historical telemetry call-site cleanup is part of the fork; keep auditing before claiming perfect network silence. |
@@ -129,7 +82,7 @@ A large, privacy-audited catch-up with upstream Warp. Fork point `bc3fffa` was *
 - **Terminal / shell:** tab CWD + git branch from OSC 7 escape sequences (#9279), empty zsh `RPROMPT` handling (#11868), Intel(R) HD Graphics 2500 added to the buggy-iGPU list (#11454).
 - **Editor / files:** configurable code-editor line numbers (#10012), show-hidden-files toggle in Project Explorer (#9532).
 - **Intentionally skipped (6):** upstream changes entangled with removed AI/cloud/auth code — e.g. horizontal tab-group rendering (needs removed AI imports), SSH/remote-auth transport, and the code-review discard-panic fix — were aborted rather than force-merged, to avoid dragging removed surfaces back in.
-- Verified green with `cargo check -p warp --bin warp-oss` and launch-tested. Full lists: [`WARP_LITE_SYNC_GAP_2026-06.md`](WARP_LITE_SYNC_GAP_2026-06.md) and [`WARP_LITE_SYNC_APPLIED_2026-07.md`](WARP_LITE_SYNC_APPLIED_2026-07.md).
+- Verified green with `cargo check --bin goodterminal` and launch-tested. Full lists: [`WARP_LITE_SYNC_GAP_2026-06.md`](WARP_LITE_SYNC_GAP_2026-06.md) and [`WARP_LITE_SYNC_APPLIED_2026-07.md`](WARP_LITE_SYNC_APPLIED_2026-07.md).
 
 ### v0.5.4-lite
 
@@ -212,7 +165,7 @@ The terminal works because its core was preserved. Keep these files off any broa
 - `app/src/terminal/alt_screen/alt_screen_element.rs`
 - `app/src/terminal/model/`
 
-If a change makes the build green by replacing terminal rendering/input/model code with small stubs, that change is wrong for warp-lite. Verify with launch testing, not just `cargo check`.
+If a change makes the build green by replacing terminal rendering/input/model code with small stubs, that change is wrong for GoodTerminal. Verify with launch testing, not just `cargo check`.
 
 ## Build
 
@@ -239,36 +192,26 @@ The fork keeps upstream's macOS build prerequisites:
 Common commands:
 
 ```sh
-cargo check -p warp --bin warp-oss
-CARGO_BUILD_JOBS=4 cargo build --release --bin warp-oss
-script/build-warp-lite-app.sh
-rm -f WarpLite.dmg
-hdiutil create -volname WarpLite -srcfolder WarpLite.app -ov -format UDZO WarpLite.dmg
+cargo check --bin goodterminal
+CARGO_BUILD_JOBS=4 cargo build --release --bin goodterminal
+script/build-goodterminal-app.sh
+hdiutil create -volname GoodTerminal -srcfolder GoodTerminal.app -ov -format UDZO GoodTerminal.dmg
 ```
 
-Verification used for the latest release:
+Local build and bundle verification:
 
 ```sh
-cargo check -p warp --bin warp-oss
-CARGO_BUILD_JOBS=4 cargo build --release --bin warp-oss
-codesign --verify --deep --strict --verbose=2 WarpLite.app
-hdiutil verify WarpLite.dmg
+cargo check --bin goodterminal
+CARGO_BUILD_JOBS=4 cargo build --release --bin goodterminal
+codesign --verify --deep --strict --verbose=2 GoodTerminal.app
+hdiutil verify GoodTerminal.dmg
 ```
 
 Known caveat: full `cargo fmt --check` can currently fail because the repository still references disabled/removed upstream files. Prefer targeted formatting/checks until that cleanup is complete.
 
 ## Branch Structure
 
-```text
-origin/warp-lite/main         default branch; current shipped work
-origin/warp-lite/sync-2026-10  upstream-sync staging branch (v0.5.8-lite backports land here first)
-origin/upstream-tracking      read-only mirror/cherry-pick source for upstream Warp changes
-upstream/master               upstream Warp source
-```
-
-Upstream syncs are staged on a dated `warp-lite/sync-*` branch, verified (build + launch), then merged into `warp-lite/main`.
-
-Historical phase branches and tags may still exist, but the public state should be read from `warp-lite/main`, the tags, and the GitHub Releases page.
+`goodterminal/main` is the local GoodTerminal branch. Earlier releases and upstream sync reports use the historical branch names recorded with those builds.
 
 ## Release History
 
@@ -292,23 +235,20 @@ Historical phase branches and tags may still exist, but the public state should 
 
 ## FAQ
 
-**Is warp-lite a Warp Terminal alternative?**
-Yes. It is an independent open-source fork of Warp's AGPL source that keeps the block terminal, panes, tabs, and command palette, and removes the AI, cloud, account, and telemetry product surfaces. It is a Warp alternative for people who want the terminal without the platform.
-
-**Does warp-lite require a login or account?**
+**Does GoodTerminal require a login or account?**
 No. There is no login gate, no sign-up prompt, and no Warp/Firebase account flow in the lite build. The app opens straight into a terminal.
 
-**Does warp-lite send telemetry?**
+**Does GoodTerminal send telemetry?**
 Telemetry removal is an explicit product goal: historical telemetry call sites have been cleaned up, and upstream changes that would reintroduce telemetry or outbound network calls are rejected during syncs. Auditing continues before claiming perfect network silence — see [Current Shipped State](#current-shipped-state) for the honest status.
 
-**Does warp-lite work on Linux or Windows?**
+**Does GoodTerminal work on Linux or Windows?**
 Not currently. Builds and releases are macOS-only. Upstream Warp's open-source drop is what this fork tracks, and only the macOS app path is maintained here today.
 
 **Is the AI code completely gone from the source?**
 Not yet. Some AI/cloud/auth modules still exist in the source tree but are disabled, gated, or unreachable in the shipped lite build. The [Still Present And Needs Work](#still-present-and-needs-work) table tracks this split honestly; removal continues incrementally.
 
-**Is this project affiliated with Warp or Denver Technologies, Inc.?**
-No. warp-lite is an independent AGPL fork and is not maintained, sponsored, or endorsed by the Warp team. The "Warp" trademark belongs to Denver Technologies, Inc. — see [`FORK_NOTICE.md`](FORK_NOTICE.md).
+**Is GoodTerminal affiliated with Warp or Denver Technologies, Inc.?**
+GoodTerminal is an independent AGPL fork and is not maintained, sponsored, or endorsed by the Warp team. The "Warp" trademark belongs to Denver Technologies, Inc. — see [`FORK_NOTICE.md`](FORK_NOTICE.md).
 
 ## License
 

@@ -1,6 +1,6 @@
-# Fork Notice — warp-lite
+# GoodTerminal fork notice
 
-**warp-lite** is a derivative work of [warpdotdev/warp](https://github.com/warpdotdev/warp), the open-source Warp Terminal released by Denver Technologies, Inc. in 2026.
+**GoodTerminal** derives from the historical [warp-lite fork](https://github.com/terzigolu/warp-lite) and from [warpdotdev/warp](https://github.com/warpdotdev/warp), the open-source Warp Terminal released by Denver Technologies, Inc. in 2026.
 
 ## Provenance
 
@@ -25,8 +25,8 @@ Editor (Zed-fork), LSP, language tree-sitter integrations, Vim mode, and the ter
 
 ## Branch model
 
-- `warp-lite/main` — the divergent line for this fork.
-- `upstream-tracking` — periodic mirror of `warpdotdev/warp@master`. Direct merges from `upstream-tracking` into `warp-lite/main` are **not** performed; targeted fixes are integrated via `git cherry-pick -x <sha>` to preserve attribution.
+- `goodterminal/main` is the local GoodTerminal branch.
+- The prior fork used `warp-lite/main` and recorded targeted upstream changes with `git cherry-pick -x <sha>` to preserve attribution.
 
 ## AGPL §13 disclosure
 
@@ -34,6 +34,4 @@ If this fork is offered over a network (e.g., remote pair-programming, hosted sh
 
 ## Trademarks
 
-"Warp" is a trademark of Denver Technologies, Inc. This fork uses the Warp source code under AGPL but **does not** claim affiliation, endorsement, or sponsorship by Denver Technologies. The fork is named *warp-lite* to signal the derivative relationship while making the lightweight intent explicit.
-
-If the upstream rights-holders ask for a name change, we will rename promptly.
+"Warp" is a trademark of Denver Technologies, Inc. GoodTerminal uses upstream source under AGPL and is an independent project.

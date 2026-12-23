@@ -7,7 +7,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DEFAULT_APP_PATH="/Applications/WarpLite.app"
+DEFAULT_APP_PATH="/Applications/GoodTerminal.app"
 APP_PATH=""
 OUTPUT_PATH=""
 FORCE_OUTPUT=false
@@ -26,7 +26,7 @@ usage() {
 Usage: $0 [options]
 
 Options:
-  --app PATH                 WarpLite.app to launch
+  --app PATH                 GoodTerminal.app to launch
   --output PATH              Persist the key=value report
   --force-output             Replace an existing --output file
   --raw-samples PATH         Persist idle samples (default: target/warp-lite-benchmarks/runtime-samples.tsv)
@@ -38,7 +38,7 @@ Options:
   --dry-run                  Validate inputs without launching the app
   -h, --help                 Show this help
 
-If --app is omitted, /Applications/WarpLite.app is used only when it exists.
+If --app is omitted, /Applications/GoodTerminal.app is used only when it exists.
 EOF
 }
 

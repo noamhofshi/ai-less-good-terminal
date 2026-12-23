@@ -11,8 +11,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BINARY_PATH="$ROOT/target/release/warp-oss"
-APP_PATH="$ROOT/WarpLite.app"
+BINARY_PATH="$ROOT/target/release/goodterminal"
+APP_PATH="$ROOT/GoodTerminal.app"
 OUTPUT_PATH=""
 FORCE_OUTPUT=false
 

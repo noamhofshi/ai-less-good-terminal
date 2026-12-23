@@ -5,7 +5,7 @@ use std::{env, fmt, path::Path};
 use clap::{CommandFactory, Parser, Subcommand, ValueEnum};
 use url::Url;
 
-use warp_core::channel::ChannelState;
+use warp_core::channel::{Channel, ChannelState};
 use warp_core::features::FeatureFlag;
 
 use crate::agent::OutputFormat;
@@ -344,6 +344,21 @@ impl Args {
         // app, so the CLI reports the build's release tag.
         command = command.version(version_string());
 
+        if ChannelState::channel() == Channel::Oss {
+            return command
+                .name(Channel::Oss.cli_command_name())
+                .display_name("GoodTerminal")
+                .about("A local GPU-accelerated block terminal.")
+                .mut_arg("api_key", |arg| arg.hide(true))
+                .mut_subcommands(|subcommand| {
+                    let local = matches!(
+                        subcommand.get_name(),
+                        "completions" | "dump-debug-info" | "dump-settings-schema" | "help"
+                    );
+                    subcommand.hide(!local)
+                });
+        }
+
         // Substitute the actual binary name into help output. Ideally clap would do this for us.
         let bin_name =
             binary_name().unwrap_or_else(|| ChannelState::channel().cli_command_name().to_string());
@@ -556,7 +571,7 @@ pub enum Command {
     /// Print debugging information and exit.
     #[clap(long_flag = "dump-debug-info")]
     DumpDebugInfo,
-    /// Print the JSON schema for the current Warp channel's settings and exit.
+    /// Print the JSON schema for the current channel's settings and exit.
     #[cfg(not(target_family = "wasm"))]
     DumpSettingsSchema {
         /// Write the schema to this path instead of standard output.

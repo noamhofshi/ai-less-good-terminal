@@ -80,8 +80,8 @@ pub fn render_open_in_warp_banner(
     appearance: &Appearance,
 ) -> Box<dyn Element> {
     let button_text = match state.target.file_type {
-        OpenableFileType::Markdown => "View in Warp",
-        OpenableFileType::Code | OpenableFileType::Text => "Edit in Warp",
+        OpenableFileType::Markdown => "View in GoodTerminal",
+        OpenableFileType::Code | OpenableFileType::Text => "Edit in GoodTerminal",
     };
 
     let open_button = InlineBannerTextButton {

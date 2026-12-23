@@ -242,11 +242,8 @@ impl View for WelcomeView {
                 .with_children([
                     Container::new(
                         ConstrainedBox::new(
-                            Icon::new(
-                                "bundled/svg/warp-logo-neutral.svg",
-                                appearance.theme().foreground(),
-                            )
-                            .finish(),
+                            Icon::new("bundled/svg/terminal.svg", appearance.theme().foreground())
+                                .finish(),
                         )
                         .with_height(50.)
                         .with_width(50.)

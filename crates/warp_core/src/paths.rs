@@ -39,7 +39,7 @@ fn base_warp_config_dir_name() -> String {
         // Preview shares the same directory as Stable for backward
         // compatibility — existing users already have config in `.warp`.
         Channel::Stable | Channel::Preview => WARP_CONFIG_DIR.to_owned(),
-        Channel::Oss => format!("{WARP_CONFIG_DIR}-oss"),
+        Channel::Oss => ".goodterminal-oss".to_owned(),
         Channel::Dev => format!("{WARP_CONFIG_DIR}-dev"),
         Channel::Integration => format!("{WARP_CONFIG_DIR}-integration"),
         Channel::Local => format!("{WARP_CONFIG_DIR}-local"),
@@ -88,7 +88,7 @@ fn macos_config_dir_name() -> String {
     match ChannelState::channel() {
         Channel::Stable => WARP_CONFIG_DIR.to_owned(),
         Channel::Preview => format!("{WARP_CONFIG_DIR}-preview"),
-        Channel::Oss => format!("{WARP_CONFIG_DIR}-oss"),
+        Channel::Oss => ".goodterminal-oss".to_owned(),
         Channel::Dev => format!("{WARP_CONFIG_DIR}-dev"),
         Channel::Integration => format!("{WARP_CONFIG_DIR}-integration"),
         Channel::Local => format!("{WARP_CONFIG_DIR}-local"),
@@ -222,10 +222,26 @@ pub fn home_relative_path(path: &Path) -> String {
 ///
 /// This returns [`None`] if the user's home directory could not be determined.
 fn project_dirs() -> Option<directories::ProjectDirs> {
-    project_dirs_for_app_id(
-        ChannelState::app_id(),
-        ChannelState::data_profile().as_deref(),
-    )
+    let app_id = ChannelState::app_id();
+    let profile = ChannelState::data_profile();
+    let dirs = project_dirs_for_app_id(app_id, profile.as_deref())?;
+
+    #[cfg(target_os = "macos")]
+    if ChannelState::channel() == Channel::Oss && !dirs.data_local_dir().exists() {
+        // Reuse the existing database and settings of older fork builds.
+        for legacy_id in [
+            AppId::new("dev", "warp-lite", "WarpLite"),
+            AppId::new("dev", "warp", "WarpOss"),
+        ] {
+            if let Some(legacy_dirs) = project_dirs_for_app_id(legacy_id, profile.as_deref()) {
+                if legacy_dirs.data_local_dir().is_dir() {
+                    return Some(legacy_dirs);
+                }
+            }
+        }
+    }
+
+    Some(dirs)
 }
 
 /// Returns a [`directories::ProjectDirs`] configured based on the given app ID

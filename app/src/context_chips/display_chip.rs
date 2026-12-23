@@ -286,6 +286,8 @@ pub struct DisplayChip {
     mouse_state: MouseStateHandle,
     diff_stats_mouse_state: MouseStateHandle,
     text: String,
+    /// Working-directory chip only: the directory is inside a linked git worktree (shown as 🌲).
+    in_linked_worktree: bool,
     chip_kind: ContextChipKind,
     display_chip_kind: DisplayChipKind,
     next_chip_kind: Option<ContextChipKind>,
@@ -881,10 +883,27 @@ impl DisplayChip {
             },
         );
 
+        // Chips are rebuilt when the directory changes, so checking once here keeps disk reads out of render.
+        let in_linked_worktree = chip_result.kind == ContextChipKind::WorkingDirectory
+            && config
+                .session_context
+                .as_ref()
+                .is_some_and(|session_context| {
+                    let session = &session_context.session;
+                    session.is_local()
+                        && chip_result.value.as_ref().is_some_and(|value| {
+                            is_in_linked_worktree(&expand_home(
+                                &value.to_string(),
+                                session.home_dir(),
+                            ))
+                        })
+                });
+
         Self {
             mouse_state: Default::default(),
             diff_stats_mouse_state: Default::default(),
             text: chip_result.value.map(|v| v.to_string()).unwrap_or_default(),
+            in_linked_worktree,
             chip_kind: chip_result.kind,
             display_chip_kind,
             next_chip_kind,
@@ -1302,6 +1321,14 @@ impl DisplayChip {
         Some(button)
     }
 
+    fn working_directory_text(&self) -> String {
+        if self.in_linked_worktree {
+            format!("🌲 {}", self.text)
+        } else {
+            self.text.clone()
+        }
+    }
+
     fn working_directory_chip(
         &self,
         show_menu: bool,
@@ -1332,7 +1359,7 @@ impl DisplayChip {
         let allow_show_menu = show_menu && !is_in_active_ambient_agent && !is_cli_agent_active;
 
         let button = if allow_show_menu {
-            let chip_text = self.text.clone();
+            let chip_text = self.working_directory_text();
             let font_color = if self.is_in_agent_view {
                 agent_view_chip_color(appearance)
             } else {
@@ -1386,7 +1413,7 @@ impl DisplayChip {
                 theme.ansi_fg_cyan()
             };
 
-            let chip_text = self.text.clone();
+            let chip_text = self.working_directory_text();
             let is_in_agent_view = self.is_in_agent_view;
 
             Hoverable::new(self.mouse_state.clone(), move |state| {
@@ -1725,7 +1752,6 @@ impl TypedActionView for DisplayChip {
                         if is_menu_open {
                             let is_udi_enabled = InputSettings::as_ref(ctx)
                                 .is_universal_developer_input_enabled(ctx);
-
                         }
                         ctx.notify();
                     }
@@ -1752,7 +1778,6 @@ impl TypedActionView for DisplayChip {
                         if is_menu_open {
                             let is_udi_enabled = InputSettings::as_ref(ctx)
                                 .is_universal_developer_input_enabled(ctx);
-
                         }
                         ctx.notify();
                     }
@@ -1970,6 +1995,30 @@ pub fn udi_icon_size(appearance: &Appearance, app: &AppContext) -> f32 {
         appearance.monospace_font_size(),
         DEFAULT_UI_LINE_HEIGHT_RATIO / 1.4,
     )
+}
+
+/// Expands a leading `~` in a user-friendly path back to an absolute path.
+fn expand_home(path: &str, home_dir: Option<&str>) -> PathBuf {
+    match (path.strip_prefix('~'), home_dir) {
+        (Some(rest), Some(home)) => PathBuf::from(format!("{home}{rest}")),
+        _ => PathBuf::from(path),
+    }
+}
+
+/// True when `path` is inside a linked git worktree: the nearest `.git` is a file pointing into
+/// `<repo>/.git/worktrees/` (submodules point into `.git/modules/` instead).
+fn is_in_linked_worktree(path: &std::path::Path) -> bool {
+    for dir in path.ancestors() {
+        let git = dir.join(".git");
+        if git.is_dir() {
+            return false;
+        }
+        if git.is_file() {
+            return std::fs::read_to_string(&git)
+                .is_ok_and(|gitdir| gitdir.contains("/worktrees/"));
+        }
+    }
+    false
 }
 
 #[cfg(test)]

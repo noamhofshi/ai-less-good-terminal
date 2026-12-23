@@ -2,7 +2,7 @@ use pathfinder_geometry::vector::vec2f;
 use warp_core::ui::{self, appearance::Appearance, color::blend::Blend as _};
 use warpui::{
     elements::{
-        Align, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex, Icon,
+        Align, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Flex,
         MainAxisAlignment, MainAxisSize, MouseStateHandle, ParentElement as _, Radius,
     },
     keymap::EditableBinding,
@@ -214,7 +214,9 @@ impl GetStartedView {
             .with_children([
                 Container::new(
                     ConstrainedBox::new(
-                        Icon::new("bundled/svg/warp-logo-neutral.svg", theme.foreground()).finish(),
+                        ui::Icon::Terminal
+                            .to_warpui_icon(theme.foreground())
+                            .finish(),
                     )
                     .with_height(40.)
                     .with_width(40.)
@@ -224,7 +226,7 @@ impl GetStartedView {
                 .finish(),
                 appearance
                     .ui_builder()
-                    .paragraph("Welcome to Warp")
+                    .paragraph("Welcome to GoodTerminal")
                     .with_style(UiComponentStyles {
                         font_size: Some(20.),
                         ..Default::default()

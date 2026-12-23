@@ -386,3 +386,38 @@ fn test_truncate_from_beginning_preserves_char_boundaries() {
         );
     }
 }
+
+#[test]
+fn test_is_in_linked_worktree() {
+    let root = tempfile::tempdir().unwrap();
+    let main = root.path().join("main");
+    let linked = root.path().join("linked");
+    let submodule = main.join("sub");
+    std::fs::create_dir_all(main.join(".git")).unwrap();
+    std::fs::create_dir_all(linked.join("src")).unwrap();
+    std::fs::create_dir_all(&submodule).unwrap();
+    std::fs::write(linked.join(".git"), "gitdir: /repo/.git/worktrees/linked\n").unwrap();
+    std::fs::write(submodule.join(".git"), "gitdir: ../.git/modules/sub\n").unwrap();
+
+    assert!(super::is_in_linked_worktree(&linked.join("src")));
+    assert!(!super::is_in_linked_worktree(&main));
+    assert!(!super::is_in_linked_worktree(&submodule));
+    assert!(!super::is_in_linked_worktree(root.path()));
+}
+
+#[test]
+fn test_expand_home() {
+    use std::path::PathBuf;
+    assert_eq!(
+        super::expand_home("~/proj", Some("/Users/me")),
+        PathBuf::from("/Users/me/proj")
+    );
+    assert_eq!(
+        super::expand_home("~", Some("/Users/me")),
+        PathBuf::from("/Users/me")
+    );
+    assert_eq!(
+        super::expand_home("/tmp", Some("/Users/me")),
+        PathBuf::from("/tmp")
+    );
+}
