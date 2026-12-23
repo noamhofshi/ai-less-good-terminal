@@ -77,9 +77,7 @@ pub fn parse_worktree_porcelain(output: &str) -> Vec<Worktree> {
                 is_bare = true;
             }
         }
-        if let Some(path) = path
-            && !is_bare
-        {
+        if let Some(path) = path.filter(|_| !is_bare) {
             worktrees.push(Worktree {
                 path,
                 branch,

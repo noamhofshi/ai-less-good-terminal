@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
-use settings::Setting as _;
 use crate::report_if_error;
+use settings::Setting as _;
 use warpui::{
     elements::{
         Border, ChildView, ConstrainedBox, Container, CornerRadius, CrossAxisAlignment, Element,
@@ -656,11 +656,9 @@ impl TypedActionView for NewWorktreeModal {
                 self.fetch_latest = !self.fetch_latest;
                 let fetch_latest = self.fetch_latest;
                 WorktreeSettings::handle(ctx).update(ctx, |settings, ctx| {
-                    report_if_error!(
-                        settings
-                            .fetch_before_creating_worktree
-                            .set_value(fetch_latest, ctx)
-                    );
+                    report_if_error!(settings
+                        .fetch_before_creating_worktree
+                        .set_value(fetch_latest, ctx));
                 });
                 ctx.notify();
             }

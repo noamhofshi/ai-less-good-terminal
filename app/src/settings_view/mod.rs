@@ -2680,12 +2680,12 @@ impl TypedActionView for SettingsView {
                 }
             }
             SettingsAction::Worktrees(worktrees_action) => {
-                if let Some(page) = self.settings_page(SettingsSection::Worktrees)
-                    && let SettingsPageViewHandle::Worktrees(view) = &page.view_handle
-                {
-                    view.update(ctx, |view, ctx| {
-                        view.handle_action(worktrees_action, ctx);
-                    })
+                if let Some(page) = self.settings_page(SettingsSection::Worktrees) {
+                    if let SettingsPageViewHandle::Worktrees(view) = &page.view_handle {
+                        view.update(ctx, |view, ctx| {
+                            view.handle_action(worktrees_action, ctx);
+                        })
+                    }
                 }
             }
             SettingsAction::WarpifyPageToggle(warpify_action) => {

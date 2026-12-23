@@ -2,25 +2,25 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
+use crate::report_if_error;
 use settings::Setting as _;
 use warp_core::features::FeatureFlag;
 use warp_core::settings::ToggleableSetting as _;
-use crate::report_if_error;
 use warpui::elements::{ChildView, Element, MouseStateHandle};
 use warpui::keymap::ContextPredicate;
 use warpui::ui_components::components::{Coords, UiComponent, UiComponentStyles};
 use warpui::ui_components::switch::SwitchStateHandle;
 use warpui::{
-    Action, AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle, id,
+    id, Action, AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle,
 };
 
 use super::settings_page::{
-    LocalOnlyIconState, MatchData, PageTitle, PageType, SettingsPageMeta, SettingsPageViewHandle,
-    SettingsWidget, render_body_item,
+    render_body_item, LocalOnlyIconState, MatchData, PageTitle, PageType, SettingsPageMeta,
+    SettingsPageViewHandle, SettingsWidget,
 };
 use super::{
-    SettingActionPairContexts, SettingActionPairDescriptions, SettingsAction, SettingsSection,
-    ToggleSettingActionPair, ToggleState, flags,
+    flags, SettingActionPairContexts, SettingActionPairDescriptions, SettingsAction,
+    SettingsSection, ToggleSettingActionPair, ToggleState,
 };
 use crate::appearance::Appearance;
 use crate::editor::{EditorView, Event as EditorEvent, SingleLineEditorOptions, TextOptions};
@@ -234,20 +234,16 @@ impl TypedActionView for WorktreesSettingsPageView {
             }
             WorktreesPageAction::ToggleFetchBeforeCreate => {
                 WorktreeSettings::handle(ctx).update(ctx, |settings, ctx| {
-                    report_if_error!(
-                        settings
-                            .fetch_before_creating_worktree
-                            .toggle_and_save_value(ctx)
-                    );
+                    report_if_error!(settings
+                        .fetch_before_creating_worktree
+                        .toggle_and_save_value(ctx));
                 });
             }
             WorktreesPageAction::ToggleDeleteOnPrMerge => {
                 WorktreeSettings::handle(ctx).update(ctx, |settings, ctx| {
-                    report_if_error!(
-                        settings
-                            .delete_worktree_on_pr_merge
-                            .toggle_and_save_value(ctx)
-                    );
+                    report_if_error!(settings
+                        .delete_worktree_on_pr_merge
+                        .toggle_and_save_value(ctx));
                 });
             }
         }

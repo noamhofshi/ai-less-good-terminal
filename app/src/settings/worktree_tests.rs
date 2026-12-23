@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use super::{WorktreeLocation, worktree_repo_dir};
+use super::{worktree_repo_dir, WorktreeLocation};
 
 const REPO: &str = "/Users/me/code/backend";
 

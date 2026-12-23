@@ -8,11 +8,9 @@ use std::time::Duration;
 
 use pathfinder_color::ColorU;
 use pathfinder_geometry::vector::Vector2F;
-use warp_core::ui::Icon;
-use warp_core::ui::theme::Fill as ThemeFill;
 use warp_core::ui::theme::color::internal_colors;
-use warp_util::git::run_git_command;
-use warpui::r#async::{SpawnedFutureHandle, Timer};
+use warp_core::ui::theme::Fill as ThemeFill;
+use warp_core::ui::Icon;
 use warpui::elements::{
     ChildAnchor, ChildView, ClippedScrollStateHandle, ClippedScrollable, ConstrainedBox, Container,
     CornerRadius, CrossAxisAlignment, Element, Empty, Fill, Flex, Hoverable, MainAxisAlignment,
@@ -20,24 +18,25 @@ use warpui::elements::{
     ParentOffsetBounds, Radius, SavePosition, ScrollbarWidth, Shrinkable, Stack, Text,
 };
 use warpui::platform::Cursor;
+use warpui::r#async::{SpawnedFutureHandle, Timer};
 use warpui::ui_components::components::UiComponent;
 use warpui::{AppContext, Entity, SingletonEntity, TypedActionView, View, ViewContext, ViewHandle};
 
-pub use self::model::{AgentActivity, AgentState, TerminalActivity};
 use self::model::{
-    Repository, WorktreeActivity, aggregate_activity, parse_worktree_porcelain, worktree_containing,
+    aggregate_activity, parse_worktree_porcelain, worktree_containing, Repository, WorktreeActivity,
 };
-use super::vertical_tabs::summary_conversation_status_for_terminal;
+pub use self::model::{AgentActivity, AgentState, TerminalActivity};
 use crate::ai::agent::conversation::ConversationStatus;
 use crate::ai::persisted_workspace::PersistedWorkspace;
 use crate::appearance::Appearance;
 use crate::menu::{self, Menu, MenuItem, MenuItemFields};
 use crate::settings::WorktreeSettings;
-use crate::terminal::TerminalView;
 use crate::terminal::cli_agent::CLIAgent;
+use crate::terminal::cli_agent_sessions::listener::agent_supports_rich_status;
 use crate::terminal::cli_agent_sessions::CLIAgentSessionsModel;
+use crate::terminal::TerminalView;
 use crate::ui_components::buttons::icon_button_with_color;
-use crate::util::git::get_pr_for_branch;
+use crate::util::git::{get_pr_for_branch, run_git_command};
 use crate::view_components::DismissibleToast;
 use crate::workspace::ToastStack;
 
@@ -534,33 +533,35 @@ async fn list_repository(path: &Path) -> Option<Repository> {
 }
 
 /// Reports which coding agent, if any, is running in `terminal_view` and how busy it is.
+///
+/// GoodTerminal: only third-party CLI agents are reported; Warp Agent and cloud agents were
+/// removed from this fork.
 pub fn agent_activity_for_terminal(
     terminal_view: &TerminalView,
     app: &AppContext,
 ) -> Option<AgentActivity> {
-    let cli_session = CLIAgentSessionsModel::as_ref(app).session(terminal_view.id());
-    let name = match cli_session.map(|session| session.agent) {
-        Some(CLIAgent::Unknown) => "Agent".to_owned(),
-        Some(agent) => agent.display_name().to_owned(),
-        None if terminal_view.is_ambient_agent_session(app) => "Cloud agent".to_owned(),
-        None => "Warp Agent".to_owned(),
+    let session = CLIAgentSessionsModel::as_ref(app).session(terminal_view.id())?;
+    let name = match session.agent {
+        CLIAgent::Unknown => "Agent".to_owned(),
+        agent => agent.display_name().to_owned(),
     };
-    let state = match summary_conversation_status_for_terminal(terminal_view, app) {
-        Some(status) => agent_state(&status),
-        None if cli_session.is_some() => AgentState::Running,
-        None => return None,
+    let state = if agent_supports_rich_status(&session.agent)
+        && !matches!(session.agent, CLIAgent::Unknown)
+    {
+        agent_state(&session.status.to_conversation_status())
+    } else {
+        AgentState::Running
     };
     Some(AgentActivity { name, state })
 }
 
 fn agent_state(status: &ConversationStatus) -> AgentState {
     match status {
-        ConversationStatus::InProgress | ConversationStatus::TransientError => AgentState::Working,
+        ConversationStatus::InProgress => AgentState::Working,
         ConversationStatus::Blocked { .. } => AgentState::NeedsInput,
-        ConversationStatus::Success
-        | ConversationStatus::Error
-        | ConversationStatus::Cancelled
-        | ConversationStatus::WaitingForEvents => AgentState::Idle,
+        ConversationStatus::Success | ConversationStatus::Error | ConversationStatus::Cancelled => {
+            AgentState::Idle
+        }
     }
 }
 

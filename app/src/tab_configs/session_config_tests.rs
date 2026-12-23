@@ -43,7 +43,13 @@ fn cli_agent_command_prefix_delegates() {
 
 #[test]
 fn terminal_no_worktree() {
-    let config = build_tab_config(&SessionType::Terminal, Path::new("/home/user/project"), false, true, &generated_worktree_repo_dir(Path::new("/home/user/project")));
+    let config = build_tab_config(
+        &SessionType::Terminal,
+        Path::new("/home/user/project"),
+        false,
+        true,
+        &generated_worktree_repo_dir(Path::new("/home/user/project")),
+    );
 
     assert_eq!(config.name, "New tab: project");
     assert!(config.title.is_none());
@@ -58,7 +64,13 @@ fn terminal_no_worktree() {
 
 #[test]
 fn cli_agent_no_worktree() {
-    let config = build_tab_config(&SessionType::CliAgent(CLIAgent::Claude), Path::new("/home/user/project"), false, true, &generated_worktree_repo_dir(Path::new("/home/user/project")));
+    let config = build_tab_config(
+        &SessionType::CliAgent(CLIAgent::Claude),
+        Path::new("/home/user/project"),
+        false,
+        true,
+        &generated_worktree_repo_dir(Path::new("/home/user/project")),
+    );
 
     assert_eq!(config.panes[0].commands.as_deref().unwrap(), &["claude"]);
     assert!(config.params.is_empty());
@@ -67,7 +79,13 @@ fn cli_agent_no_worktree() {
 
 #[test]
 fn terminal_with_worktree() {
-    let config = build_tab_config(&SessionType::Terminal, Path::new("/home/user/repo"), true, false, &generated_worktree_repo_dir(Path::new("/home/user/repo")));
+    let config = build_tab_config(
+        &SessionType::Terminal,
+        Path::new("/home/user/repo"),
+        true,
+        false,
+        &generated_worktree_repo_dir(Path::new("/home/user/repo")),
+    );
 
     assert_eq!(config.title.as_deref(), Some("{{worktree_branch_name}}"));
     let expected_worktree_path =
@@ -91,7 +109,13 @@ fn terminal_with_worktree() {
 
 #[test]
 fn cli_agent_with_worktree() {
-    let config = build_tab_config(&SessionType::CliAgent(CLIAgent::Gemini), Path::new("/home/user/repo"), true, false, &generated_worktree_repo_dir(Path::new("/home/user/repo")));
+    let config = build_tab_config(
+        &SessionType::CliAgent(CLIAgent::Gemini),
+        Path::new("/home/user/repo"),
+        true,
+        false,
+        &generated_worktree_repo_dir(Path::new("/home/user/repo")),
+    );
 
     // Worktree commands come first, then agent command.
     let expected_worktree_path =
@@ -113,8 +137,20 @@ fn cli_agent_with_worktree() {
 
 #[test]
 fn oz_no_worktree_same_as_terminal() {
-    let oz = build_tab_config(&SessionType::Oz, Path::new("/home/user/project"), false, true, &generated_worktree_repo_dir(Path::new("/home/user/project")));
-    let terminal = build_tab_config(&SessionType::Terminal, Path::new("/home/user/project"), false, true, &generated_worktree_repo_dir(Path::new("/home/user/project")));
+    let oz = build_tab_config(
+        &SessionType::Oz,
+        Path::new("/home/user/project"),
+        false,
+        true,
+        &generated_worktree_repo_dir(Path::new("/home/user/project")),
+    );
+    let terminal = build_tab_config(
+        &SessionType::Terminal,
+        Path::new("/home/user/project"),
+        false,
+        true,
+        &generated_worktree_repo_dir(Path::new("/home/user/project")),
+    );
 
     assert_eq!(oz.panes[0].directory, terminal.panes[0].directory);
     assert_eq!(oz.panes[0].commands, terminal.panes[0].commands);
@@ -123,7 +159,13 @@ fn oz_no_worktree_same_as_terminal() {
 
 #[test]
 fn oz_with_worktree_has_worktree_commands_but_no_agent_command() {
-    let config = build_tab_config(&SessionType::Oz, Path::new("/home/user/repo"), true, false, &generated_worktree_repo_dir(Path::new("/home/user/repo")));
+    let config = build_tab_config(
+        &SessionType::Oz,
+        Path::new("/home/user/repo"),
+        true,
+        false,
+        &generated_worktree_repo_dir(Path::new("/home/user/repo")),
+    );
     let expected_worktree_path =
         generated_worktree_path_string("/home/user/repo", "{{worktree_branch_name}}");
 
@@ -142,7 +184,13 @@ fn oz_with_worktree_has_worktree_commands_but_no_agent_command() {
 
 #[test]
 fn directory_path_is_absolute_in_directory() {
-    let config = build_tab_config(&SessionType::Terminal, Path::new("/absolute/path/here"), false, true, &generated_worktree_repo_dir(Path::new("/absolute/path/here")));
+    let config = build_tab_config(
+        &SessionType::Terminal,
+        Path::new("/absolute/path/here"),
+        false,
+        true,
+        &generated_worktree_repo_dir(Path::new("/absolute/path/here")),
+    );
 
     let directory = config.panes[0].directory.as_deref().unwrap();
     assert!(
@@ -155,7 +203,13 @@ fn directory_path_is_absolute_in_directory() {
 
 #[test]
 fn round_trip_terminal_no_worktree() {
-    let config = build_tab_config(&SessionType::Terminal, Path::new("/home/user/project"), false, true, &generated_worktree_repo_dir(Path::new("/home/user/project")));
+    let config = build_tab_config(
+        &SessionType::Terminal,
+        Path::new("/home/user/project"),
+        false,
+        true,
+        &generated_worktree_repo_dir(Path::new("/home/user/project")),
+    );
     let toml_str = toml::to_string_pretty(&config).expect("Should serialize");
     let parsed: TabConfig = toml::from_str(&toml_str).expect("Should deserialize");
 
@@ -166,7 +220,13 @@ fn round_trip_terminal_no_worktree() {
 
 #[test]
 fn round_trip_cli_agent_with_worktree() {
-    let config = build_tab_config(&SessionType::CliAgent(CLIAgent::Claude), Path::new("/home/user/repo"), true, false, &generated_worktree_repo_dir(Path::new("/home/user/repo")));
+    let config = build_tab_config(
+        &SessionType::CliAgent(CLIAgent::Claude),
+        Path::new("/home/user/repo"),
+        true,
+        false,
+        &generated_worktree_repo_dir(Path::new("/home/user/repo")),
+    );
     let toml_str = toml::to_string_pretty(&config).expect("Should serialize");
     let parsed: TabConfig = toml::from_str(&toml_str).expect("Should deserialize");
 
@@ -184,7 +244,13 @@ fn round_trip_cli_agent_with_worktree() {
 
 #[test]
 fn render_terminal_produces_correct_pane_template() {
-    let config = build_tab_config(&SessionType::Terminal, Path::new("/home/user/project"), false, true, &generated_worktree_repo_dir(Path::new("/home/user/project")));
+    let config = build_tab_config(
+        &SessionType::Terminal,
+        Path::new("/home/user/project"),
+        false,
+        true,
+        &generated_worktree_repo_dir(Path::new("/home/user/project")),
+    );
     let param_values = config.default_param_values();
     let (title, pane_template) = super::super::render_tab_config(&config, &param_values, None);
 
@@ -204,7 +270,13 @@ fn render_terminal_produces_correct_pane_template() {
 
 #[test]
 fn render_cli_agent_produces_correct_commands() {
-    let config = build_tab_config(&SessionType::CliAgent(CLIAgent::Claude), Path::new("/home/user/project"), false, true, &generated_worktree_repo_dir(Path::new("/home/user/project")));
+    let config = build_tab_config(
+        &SessionType::CliAgent(CLIAgent::Claude),
+        Path::new("/home/user/project"),
+        false,
+        true,
+        &generated_worktree_repo_dir(Path::new("/home/user/project")),
+    );
     let param_values = config.default_param_values();
     let (_, pane_template) = super::super::render_tab_config(&config, &param_values, None);
 
@@ -221,7 +293,13 @@ fn render_cli_agent_produces_correct_commands() {
 
 #[test]
 fn render_worktree_substitutes_default_branch_name() {
-    let config = build_tab_config(&SessionType::Terminal, Path::new("/home/user/repo"), true, false, &generated_worktree_repo_dir(Path::new("/home/user/repo")));
+    let config = build_tab_config(
+        &SessionType::Terminal,
+        Path::new("/home/user/repo"),
+        true,
+        false,
+        &generated_worktree_repo_dir(Path::new("/home/user/repo")),
+    );
     let param_values = config.default_param_values();
     let (title, pane_template) = super::super::render_tab_config(&config, &param_values, None);
 
@@ -242,7 +320,13 @@ fn render_worktree_substitutes_default_branch_name() {
 #[test]
 fn write_tab_config_creates_file_with_correct_naming() {
     let dir = tempfile::tempdir().expect("Should create temp dir");
-    let config = build_tab_config(&SessionType::Terminal, Path::new("/home/user/project"), false, true, &generated_worktree_repo_dir(Path::new("/home/user/project")));
+    let config = build_tab_config(
+        &SessionType::Terminal,
+        Path::new("/home/user/project"),
+        false,
+        true,
+        &generated_worktree_repo_dir(Path::new("/home/user/project")),
+    );
 
     let path1 = write_tab_config(&config, dir.path(), "startup_config")
         .expect("First write should succeed");
@@ -260,7 +344,13 @@ fn write_tab_config_creates_file_with_correct_naming() {
 #[test]
 fn write_tab_config_content_is_valid_toml() {
     let dir = tempfile::tempdir().expect("Should create temp dir");
-    let config = build_tab_config(&SessionType::CliAgent(CLIAgent::Claude), Path::new("/home/user/repo"), true, false, &generated_worktree_repo_dir(Path::new("/home/user/repo")));
+    let config = build_tab_config(
+        &SessionType::CliAgent(CLIAgent::Claude),
+        Path::new("/home/user/repo"),
+        true,
+        false,
+        &generated_worktree_repo_dir(Path::new("/home/user/repo")),
+    );
 
     let path =
         write_tab_config(&config, dir.path(), "startup_config").expect("Write should succeed");
@@ -276,7 +366,13 @@ fn write_tab_config_content_is_valid_toml() {
 fn write_tab_config_creates_directory_if_missing() {
     let dir = tempfile::tempdir().expect("Should create temp dir");
     let nested = dir.path().join("nested").join("tab_configs");
-    let config = build_tab_config(&SessionType::Terminal, Path::new("/tmp"), false, true, &generated_worktree_repo_dir(Path::new("/tmp")));
+    let config = build_tab_config(
+        &SessionType::Terminal,
+        Path::new("/tmp"),
+        false,
+        true,
+        &generated_worktree_repo_dir(Path::new("/tmp")),
+    );
 
     let path = write_tab_config(&config, &nested, "startup_config").expect("Write should succeed");
     assert!(path.exists());
@@ -285,7 +381,13 @@ fn write_tab_config_creates_directory_if_missing() {
 #[test]
 fn write_tab_config_custom_base_name() {
     let dir = tempfile::tempdir().expect("Should create temp dir");
-    let config = build_tab_config(&SessionType::Terminal, Path::new("/home/user/project"), false, true, &generated_worktree_repo_dir(Path::new("/home/user/project")));
+    let config = build_tab_config(
+        &SessionType::Terminal,
+        Path::new("/home/user/project"),
+        false,
+        true,
+        &generated_worktree_repo_dir(Path::new("/home/user/project")),
+    );
 
     let path =
         write_tab_config(&config, dir.path(), "my_tab_config").expect("Write should succeed");
@@ -294,7 +396,13 @@ fn write_tab_config_custom_base_name() {
 
 #[test]
 fn terminal_with_autogenerated_worktree() {
-    let config = build_tab_config(&SessionType::Terminal, Path::new("/home/user/repo"), true, true, &generated_worktree_repo_dir(Path::new("/home/user/repo")));
+    let config = build_tab_config(
+        &SessionType::Terminal,
+        Path::new("/home/user/repo"),
+        true,
+        true,
+        &generated_worktree_repo_dir(Path::new("/home/user/repo")),
+    );
 
     assert!(config.title.is_none());
     let expected_worktree_path =

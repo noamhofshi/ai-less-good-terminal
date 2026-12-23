@@ -829,6 +829,8 @@ pub async fn run_push(_repo_path: &Path, _branch: &str, _path_env: Option<&str>)
 pub struct PrInfo {
     pub number: u64,
     pub url: String,
+    /// `OPEN`, `CLOSED`, or `MERGED`, as reported by `gh`.
+    pub state: String,
 }
 
 /// Runs a `gh` CLI command and returns stdout on success. `path_env`, when
@@ -875,7 +877,13 @@ async fn run_gh_command(repo_path: &Path, args: &[&str], path_env: Option<&str>)
 /// Returns `Err` for real failures (auth, network, gh not installed).
 #[cfg(feature = "local_fs")]
 pub async fn get_pr_for_branch(repo_path: &Path, path_env: Option<&str>) -> Result<Option<PrInfo>> {
-    match run_gh_command(repo_path, &["pr", "view", "--json", "number,url"], path_env).await {
+    match run_gh_command(
+        repo_path,
+        &["pr", "view", "--json", "number,url,state"],
+        path_env,
+    )
+    .await
+    {
         Ok(stdout) => {
             let parsed: serde_json::Value = serde_json::from_str(stdout.trim())
                 .map_err(|e| anyhow!("Failed to parse gh output: {e}"))?;
@@ -886,7 +894,8 @@ pub async fn get_pr_for_branch(repo_path: &Path, path_env: Option<&str>) -> Resu
                 .as_str()
                 .ok_or_else(|| anyhow!("Missing 'url' in gh output"))?
                 .to_string();
-            Ok(Some(PrInfo { number, url }))
+            let state = parsed["state"].as_str().unwrap_or_default().to_string();
+            Ok(Some(PrInfo { number, url, state }))
         }
         Err(e) => {
             let msg = e.to_string();
@@ -1010,7 +1019,11 @@ pub async fn create_pr(
         .next()
         .and_then(|s| s.parse::<u64>().ok())
         .ok_or_else(|| anyhow!("Could not parse PR number from URL: {url}"))?;
-    Ok(PrInfo { number, url })
+    Ok(PrInfo {
+        number,
+        url,
+        state: "OPEN".to_string(),
+    })
 }
 
 /// Trims an AI-generated PR title to a single line and caps its length.
